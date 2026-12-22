@@ -17,4 +17,4 @@ SBOM_experiment/
 
 ```
 
-![](./docs/sbom-k3s-architecture.svg)
+![Diagram](./docs/sbom-k3s-architecture.svg)
