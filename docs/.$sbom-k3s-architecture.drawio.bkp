@@ -1,0 +1,124 @@
+<mxfile host="Electron" agent="Mozilla/5.0">
+  <diagram id="sbom-k3s-arch" name="SBOM K3s Architecture">
+    <mxGraphModel dx="579" dy="684" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#1a1a1a;" value="SBOM検証環境 コンポーネント図（K3s イントラネット模擬環境 &amp; 集積用VM）" vertex="1">
+          <mxGeometry height="28" width="900" x="40" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f9ff;strokeColor=#4a7ebb;strokeWidth=2;dashed=1;dashPattern=8 4;fontSize=13;fontStyle=1;fontColor=#1f4e79;startSize=32;rounded=1;arcSize=3;" value="仮想セグメント: 10.250.252.0/24" vertex="1">
+          <mxGeometry height="750" width="1260" x="40" y="48" as="geometry" />
+        </mxCell>
+        <mxCell id="vm1" parent="vnet" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2e75b6;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1f4e79;startSize=44;rounded=1;arcSize=3;" value="VM: sbom-container（10.250.252.10）" vertex="1">
+          <mxGeometry height="670" width="846" x="24" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ns-ops" parent="vm1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#eef7ee;strokeColor=#38761d;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#274e13;startSize=28;rounded=1;arcSize=0;" value="Namespace: intranet-ops" vertex="1">
+          <mxGeometry height="360" width="256" x="20" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-monitor" parent="ns-ops" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9ead3;strokeColor=#6aa84f;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: monitor&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;Prometheus&lt;/b&gt; (prom/prometheus:v2.30.3) [Go]&lt;br&gt;• &lt;b&gt;Grafana&lt;/b&gt; (grafana/grafana:8.1.5) [Go]" vertex="1">
+          <mxGeometry height="86" width="228" x="14" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-syslog" parent="ns-ops" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9ead3;strokeColor=#6aa84f;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: syslog&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;Fluentd&lt;/b&gt; (fluent/fluentd:v1.15-1) [Ruby]&lt;br&gt;• &lt;i&gt;initContainer:&lt;/i&gt; &lt;b&gt;BusyBox&lt;/b&gt; (busybox:1.33.1) [C]" vertex="1">
+          <mxGeometry height="86" width="228" x="14" y="144" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-proxy" parent="ns-ops" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9ead3;strokeColor=#6aa84f;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: proxy&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;Nginx&lt;/b&gt; (nginx:1.20.2) [C]&lt;br&gt;• &lt;i&gt;sidecar:&lt;/i&gt; &lt;b&gt;Envoy&lt;/b&gt; (envoyproxy/envoy:v1.24.0) [C++]" vertex="1">
+          <mxGeometry height="90" width="228" x="14" y="246" as="geometry" />
+        </mxCell>
+        <mxCell id="ns-data" parent="vm1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff8eb;strokeColor=#bf9000;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#7f6000;startSize=28;rounded=1;arcSize=0;" value="Namespace: intranet-data" vertex="1">
+          <mxGeometry height="360" width="256" x="296" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-storage" parent="ns-data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: storage&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;Nextcloud&lt;/b&gt;&lt;br&gt;  (nextcloud:22.2.0-apache) [PHP]" vertex="1">
+          <mxGeometry height="66" width="228" x="14" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-pg" parent="ns-data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: db-postgres&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;PostgreSQL&lt;/b&gt; (postgres:12.8) [C]" vertex="1">
+          <mxGeometry height="62" width="228" x="14" y="122" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-maria" parent="ns-data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: db-mariadb&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;MariaDB&lt;/b&gt; (mariadb:10.5.12) [C]" vertex="1">
+          <mxGeometry height="62" width="228" x="14" y="198" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-es" parent="ns-data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: db-elasticsearch&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;Elasticsearch&lt;/b&gt;&lt;br&gt;  (elasticsearch:7.10.2) [Java]&lt;br&gt;  JVM Heap: 512m" vertex="1">
+          <mxGeometry height="72" width="228" x="14" y="274" as="geometry" />
+        </mxCell>
+        <mxCell id="ns-srv" parent="vm1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f7eff9;strokeColor=#674ea7;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#351c75;startSize=28;rounded=1;arcSize=0;" value="Namespace: intranet-srv" vertex="1">
+          <mxGeometry height="476" width="254" x="572" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-ntp" parent="ns-srv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9d8fd;strokeColor=#8e7cc3;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: ntp&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;Chrony / NTP&lt;/b&gt;&lt;br&gt;  (cturra/ntp:latest) [C]" vertex="1">
+          <mxGeometry height="68" width="226" x="14" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-dns" parent="ns-srv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9d8fd;strokeColor=#8e7cc3;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: dns&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;BIND9&lt;/b&gt;&lt;br&gt;  (ubuntu/bind9:9.16-20.04_edge) [C]" vertex="1">
+          <mxGeometry height="68" width="226" x="14" y="126" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-dhcp" parent="ns-srv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9d8fd;strokeColor=#8e7cc3;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: dhcp&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;dnsmasq&lt;/b&gt;&lt;br&gt;  (andyshinn/dnsmasq:2.78) [C]" vertex="1">
+          <mxGeometry height="68" width="226" x="14" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-auth" parent="ns-srv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9d8fd;strokeColor=#8e7cc3;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: auth&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;Keycloak&lt;/b&gt;&lt;br&gt;  (quay.io/keycloak/keycloak:15.0.2) [Java]" vertex="1">
+          <mxGeometry height="72" width="226" x="14" y="294" as="geometry" />
+        </mxCell>
+        <mxCell id="pod-ad" parent="ns-srv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9d8fd;strokeColor=#8e7cc3;align=left;spacingLeft=8;spacingRight=6;fontSize=10.5;verticalAlign=middle;" value="&lt;b&gt;Deployment: ad&lt;/b&gt;&lt;hr size=&#39;1&#39;/&gt;• &lt;b&gt;OpenLDAP&lt;/b&gt;&lt;br&gt;  (osixia/openldap:1.5.0) [C]" vertex="1">
+          <mxGeometry height="72" width="226" x="14" y="382" as="geometry" />
+        </mxCell>
+        <mxCell id="ns-kube" parent="vm1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f3f3f3;strokeColor=#666666;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#333333;startSize=28;rounded=1;arcSize=0;" value="Namespace: kube-system（K3s クラスタ標準基盤）" vertex="1">
+          <mxGeometry height="122" width="532" x="20" y="446" as="geometry" />
+        </mxCell>
+        <mxCell id="kube-coredns" parent="ns-kube" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=10;" value="&lt;b&gt;CoreDNS&lt;/b&gt;&lt;br&gt;[Go]" vertex="1">
+          <mxGeometry height="44" width="96" x="12" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="kube-traefik" parent="ns-kube" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=10;" value="&lt;b&gt;Traefik&lt;/b&gt;&lt;br&gt;[Go]" vertex="1">
+          <mxGeometry height="44" width="96" x="116" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="kube-svclb" parent="ns-kube" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=10;" value="&lt;b&gt;svclb-traefik&lt;/b&gt;&lt;br&gt;[LB]" vertex="1">
+          <mxGeometry height="44" width="96" x="220" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="kube-metrics" parent="ns-kube" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=10;" value="&lt;b&gt;metrics-server&lt;/b&gt;&lt;br&gt;[Go]" vertex="1">
+          <mxGeometry height="44" width="96" x="324" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="kube-localpath" parent="ns-kube" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=10;" value="&lt;b&gt;local-path-&lt;br&gt;provisioner&lt;/b&gt;" vertex="1">
+          <mxGeometry height="44" width="92" x="428" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="k3s-runtime" parent="vm1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f0fe;strokeColor=#4285f4;fontSize=10.5;fontColor=#1a3a6c;align=center;" value="&lt;b&gt;コンテナランタイム: containerd（K3s同梱）&lt;/b&gt;  |  全イメージ: &lt;i&gt;imagePullPolicy: IfNotPresent&lt;/i&gt;（旧バージョン固定・更新なし）  |  エクスポート: &lt;font face=&#39;Courier New&#39;&gt;k3s ctr images export&lt;/font&gt;" vertex="1">
+          <mxGeometry height="44" width="806" x="20" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="vm2" parent="vnet" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#c00000;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#8a0000;startSize=44;rounded=1;arcSize=3;" value="VM: sbom-colector（10.250.252.11）" vertex="1">
+          <mxGeometry height="670" width="300" x="936" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="tools-group" parent="vm2" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff5f5;strokeColor=#cc4125;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#8a0000;startSize=28;rounded=1;arcSize=0;" value="SBOM生成・脆弱性スキャンツール（Docker）" vertex="1">
+          <mxGeometry height="340" width="260" x="20" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="tool-trivy" parent="tools-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce5cd;strokeColor=#e69138;align=left;spacingLeft=10;fontSize=10.5;" value="&lt;b&gt;Trivy v0.77.0&lt;/b&gt;（基準実装）&lt;br&gt;&lt;font face=&#39;Courier New&#39;&gt;aquasec/trivy:latest&lt;/font&gt;&lt;br&gt;SBOM生成 &amp; 脆弱性検出" vertex="1">
+          <mxGeometry height="62" width="228" x="16" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="tool-syft" parent="tools-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce5cd;strokeColor=#e69138;align=left;spacingLeft=10;fontSize=10.5;" value="&lt;b&gt;Syft v1.58.0&lt;/b&gt;&lt;br&gt;&lt;font face=&#39;Courier New&#39;&gt;anchore/syft:latest&lt;/font&gt;&lt;br&gt;SBOM生成（CycloneDX / SPDX）" vertex="1">
+          <mxGeometry height="62" width="228" x="16" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="tool-grype" parent="tools-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce5cd;strokeColor=#e69138;align=left;spacingLeft=10;fontSize=10.5;" value="&lt;b&gt;Grype v0.124.0&lt;/b&gt;&lt;br&gt;&lt;font face=&#39;Courier New&#39;&gt;anchore/grype:latest&lt;/font&gt;&lt;br&gt;SBOM入力からの脆弱性スキャン" vertex="1">
+          <mxGeometry height="62" width="228" x="16" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="tool-cdxgen" parent="tools-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce5cd;strokeColor=#e69138;align=left;spacingLeft=10;fontSize=10.5;" value="&lt;b&gt;cdxgen v13.2.0&lt;/b&gt;（Node.js 24.21）&lt;br&gt;&lt;font face=&#39;Courier New&#39;&gt;ghcr.io/cyclonedx/cdxgen:latest&lt;/font&gt;&lt;br&gt;CycloneDX SBOM生成" vertex="1">
+          <mxGeometry height="62" width="228" x="16" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="storage-group" parent="vm2" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#6c757d;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#343a40;startSize=28;rounded=1;arcSize=0;" value="ローカル領域" vertex="1">
+          <mxGeometry height="226" width="260" x="20" y="424" as="geometry" />
+        </mxCell>
+        <mxCell id="dir-inputs" parent="storage-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9ecef;strokeColor=#adb5bd;align=left;spacingLeft=10;fontSize=10.5;" value="&lt;b&gt;inputs/&lt;/b&gt;&lt;br&gt;エクスポート済みイメージ（.tar）" vertex="1">
+          <mxGeometry height="46" width="228" x="16" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dir-outputs" parent="storage-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9ecef;strokeColor=#adb5bd;align=left;spacingLeft=10;fontSize=10.5;" value="&lt;b&gt;outputs/&lt;/b&gt;&lt;br&gt;SBOM（.cdx.json）・診断レポート" vertex="1">
+          <mxGeometry height="46" width="228" x="16" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="dir-cache" parent="storage-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9ecef;strokeColor=#adb5bd;align=left;spacingLeft=10;fontSize=10;" value="&lt;b&gt;.cache/&lt;/b&gt;&lt;br&gt;• trivy/（脆弱性DBキャッシュ済）&lt;br&gt;• grype/（DBキャッシュ用 ※要タイポ修正）" vertex="1">
+          <mxGeometry height="58" width="228" x="16" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-export" edge="1" parent="vnet" source="k3s-runtime" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1f4e79;strokeWidth=2.5;endArrow=classic;endFill=1;fontSize=10;fontStyle=1;fontColor=#1f4e79;labelBackgroundColor=#f5f9ff;" target="dir-inputs" value="イメージ転送&#xa;(scp / .tar)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="634" />
+              <mxPoint x="900" y="634" />
+              <mxPoint x="900" y="539" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
