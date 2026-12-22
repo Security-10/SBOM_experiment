@@ -1,0 +1,268 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: intranet-ops
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: intranet-data
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: intranet-srv
+---
+# intranet-ops (Monitor / Syslog / Proxy)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitor
+  namespace: intranet-ops
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: monitor }
+  template:
+    metadata:
+      labels: { app: monitor }
+    spec:
+      containers:
+      - name: prometheus
+        image: prom/prometheus:v2.30.3
+        imagePullPolicy: IfNotPresent
+      - name: grafana
+        image: grafana/grafana:8.1.5
+        imagePullPolicy: IfNotPresent
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: syslog
+  namespace: intranet-ops
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: syslog }
+  template:
+    metadata:
+      labels: { app: syslog }
+    spec:
+      initContainers:
+      - name: init-busybox
+        image: busybox:1.33.1
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "echo syslog init done"]
+      containers:
+      - name: fluentd
+        image: fluent/fluentd:v1.15-1
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "sleep infinity"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proxy
+  namespace: intranet-ops
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: proxy }
+  template:
+    metadata:
+      labels: { app: proxy }
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.20.2
+        imagePullPolicy: IfNotPresent
+      - name: envoy-sidecar
+        image: envoyproxy/envoy:v1.24.0
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "sleep infinity"]
+---
+# intranet-data (Storage / DB)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage
+  namespace: intranet-data
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: storage }
+  template:
+    metadata:
+      labels: { app: storage }
+    spec:
+      containers:
+      - name: nextcloud
+        image: nextcloud:22.2.0-apache
+        imagePullPolicy: IfNotPresent
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db-postgres
+  namespace: intranet-data
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: db-postgres }
+  template:
+    metadata:
+      labels: { app: db-postgres }
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:12.8
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: POSTGRES_PASSWORD
+          value: "labpass"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db-mariadb
+  namespace: intranet-data
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: db-mariadb }
+  template:
+    metadata:
+      labels: { app: db-mariadb }
+    spec:
+      containers:
+      - name: mariadb
+        image: mariadb:10.5.12
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: MARIADB_ROOT_PASSWORD
+          value: "labpass"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db-elasticsearch
+  namespace: intranet-data
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: db-elasticsearch }
+  template:
+    metadata:
+      labels: { app: db-elasticsearch }
+    spec:
+      containers:
+      - name: elasticsearch
+        image: docker.elastic.co/elasticsearch/elasticsearch:7.10.2
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: discovery.type
+          value: "single-node"
+        - name: ES_JAVA_OPTS
+          value: "-Xms512m -Xmx512m"
+---
+# intranet-srv (NTP / DNS / DHCP / Auth / AD)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ntp
+  namespace: intranet-srv
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: ntp }
+  template:
+    metadata:
+      labels: { app: ntp }
+    spec:
+      containers:
+      - name: ntp
+        image: cturra/ntp:latest
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "sleep infinity"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dns
+  namespace: intranet-srv
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: dns }
+  template:
+    metadata:
+      labels: { app: dns }
+    spec:
+      containers:
+      - name: bind9
+        image: ubuntu/bind9:9.16-20.04_edge
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "tail -f /dev/null"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dhcp
+  namespace: intranet-srv
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: dhcp }
+  template:
+    metadata:
+      labels: { app: dhcp }
+    spec:
+      containers:
+      - name: dnsmasq
+        image: andyshinn/dnsmasq:2.78
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "tail -f /dev/null"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: intranet-srv
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: auth }
+  template:
+    metadata:
+      labels: { app: auth }
+    spec:
+      containers:
+      - name: keycloak
+        image: quay.io/keycloak/keycloak:15.0.2
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: KEYCLOAK_USER
+          value: "admin"
+        - name: KEYCLOAK_PASSWORD
+          value: "labpass"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ad
+  namespace: intranet-srv
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: ad }
+  template:
+    metadata:
+      labels: { app: ad }
+    spec:
+      containers:
+      - name: openldap
+        image: osixia/openldap:1.5.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: LDAP_ADMIN_PASSWORD
+          value: "labpass"

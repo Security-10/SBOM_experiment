@@ -1,0 +1,6 @@
+kubeconfig*
+*.yaml.local
+*.tar
+*.tar.gz
+*.json.tmp
+.DS_Store
