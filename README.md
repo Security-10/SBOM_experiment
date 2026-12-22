@@ -16,3 +16,5 @@ SBOM_experiment/
     └── all-images.txt         # 実際の全ユニークイメージ一覧
 
 ```
+
+![](./docs/sbom-k3s-architecture.svg)
